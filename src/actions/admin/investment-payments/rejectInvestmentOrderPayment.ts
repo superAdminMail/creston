@@ -3,9 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { prisma } from "@/lib/prisma";
 import { requireDashboardRoleAccess } from "@/lib/permissions/requireDashboardRoleAccess";
-import { reconcileInvestmentOrderPaymentState } from "@/app/account/dashboard/admin/investment-payments/_lib/reconcileInvestmentOrderPaymentState";
+import { rejectInvestmentOrderPaymentReview } from "@/lib/payments/bank/reviewInvestmentOrderPayment";
 
 const schema = z.object({
   paymentId: z.string().min(1),
@@ -30,42 +29,32 @@ export async function rejectInvestmentOrderPayment(
 
   const data = parsed.data;
 
-  const payment = await prisma.investmentOrderPayment.findUnique({
-    where: { id: data.paymentId },
-    select: {
-      id: true,
-      investmentOrderId: true,
-    },
-  });
-
-  if (!payment) {
-    return { ok: false, message: "Payment submission not found." };
-  }
-
-  await prisma.$transaction(async (tx) => {
-    await tx.investmentOrderPayment.update({
-      where: { id: payment.id },
-      data: {
-        status: "REJECTED",
-        approvedAmount: null,
-        rejectionReason: data.rejectionReason,
-        reviewNote: data.reviewNote || null,
-        reviewedAt: new Date(),
-        reviewedByUserId: admin.userId,
-      },
+  try {
+    const result = await rejectInvestmentOrderPaymentReview({
+      paymentId: data.paymentId,
+      rejectionReason: data.rejectionReason,
+      reviewNote: data.reviewNote,
+      adminUserId: admin.userId,
     });
 
-    await reconcileInvestmentOrderPaymentState(tx, payment.investmentOrderId);
-  });
+    revalidatePath("/account/dashboard/admin/investment-payments");
+    revalidatePath(`/account/dashboard/admin/investment-payments/${data.paymentId}`);
+    revalidatePath("/account/dashboard/admin/deposits");
+    revalidatePath(
+      `/account/dashboard/user/investment-orders/${result.investmentOrderId}/payment`,
+    );
 
-  revalidatePath("/account/dashboard/admin/investment-payments");
-  revalidatePath(`/account/dashboard/admin/investment-payments/${payment.id}`);
-  revalidatePath(
-    `/account/dashboard/user/investment-orders/${payment.investmentOrderId}/payment`,
-  );
-
-  return {
-    ok: true,
-    message: "Payment submission rejected.",
-  };
+    return {
+      ok: true,
+      message: "Payment submission rejected.",
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to reject this payment right now.",
+    };
+  }
 }

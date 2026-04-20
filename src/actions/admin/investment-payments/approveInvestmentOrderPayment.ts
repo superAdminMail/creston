@@ -3,9 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { prisma } from "@/lib/prisma";
 import { requireDashboardRoleAccess } from "@/lib/permissions/requireDashboardRoleAccess";
-import { reconcileInvestmentOrderPaymentState } from "@/app/account/dashboard/admin/investment-payments/_lib/reconcileInvestmentOrderPaymentState";
+import { approveInvestmentOrderPaymentReview } from "@/lib/payments/bank/reviewInvestmentOrderPayment";
 
 const schema = z.object({
   paymentId: z.string().min(1),
@@ -28,86 +27,20 @@ export async function approveInvestmentOrderPayment(
     return { ok: false, message: "Invalid approval payload." };
   }
 
-  const data = parsed.data;
-
-  const payment = await prisma.investmentOrderPayment.findUnique({
-    where: { id: data.paymentId },
-    select: {
-      id: true,
-      status: true,
-      claimedAmount: true,
-      investmentOrderId: true,
-      investmentOrder: {
-        select: {
-          id: true,
-          amount: true,
-          amountPaid: true,
-          status: true,
-        },
-      },
-    },
-  });
-
-  if (!payment) {
-    return { ok: false, message: "Payment submission not found." };
-  }
-  if (payment.investmentOrder.status === "CONFIRMED") {
-    return {
-      ok: false,
-      message:
-        "This order is already confirmed and can no longer be reviewed here.",
-    };
-  }
-
-  const claimedAmount = payment.claimedAmount.toNumber();
-  const approvedAmount = data.approvedAmount;
-
-  if (approvedAmount > claimedAmount) {
-    return {
-      ok: false,
-      message: "Approved amount cannot be greater than claimed amount.",
-    };
-  }
-
-  const orderAmount = payment.investmentOrder.amount.toNumber();
-  const currentPaid = payment.investmentOrder.amountPaid.toNumber();
-  const remaining = Math.max(orderAmount - currentPaid, 0);
-
-  if (approvedAmount > remaining) {
-    return {
-      ok: false,
-      message: "Approved amount cannot exceed the remaining order balance.",
-    };
-  }
-
   try {
-    await prisma.$transaction(async (tx) => {
-      const updateResult = await tx.investmentOrderPayment.updateMany({
-        where: {
-          id: payment.id,
-          status: "PENDING_REVIEW",
-        },
-        data: {
-          status: "APPROVED",
-          approvedAmount,
-          reviewNote: data.reviewNote || null,
-          rejectionReason: null,
-          reviewedAt: new Date(),
-          reviewedByUserId: admin.userId,
-        },
-      });
-
-      if (updateResult.count === 0) {
-        throw new Error("This payment submission has already been reviewed.");
-      }
-
-      await reconcileInvestmentOrderPaymentState(tx, payment.investmentOrderId);
+    const data = parsed.data;
+    const result = await approveInvestmentOrderPaymentReview({
+      paymentId: data.paymentId,
+      approvedAmount: data.approvedAmount,
+      reviewNote: data.reviewNote,
+      adminUserId: admin.userId,
     });
 
     revalidatePath("/account/dashboard/admin/investment-payments");
-    revalidatePath(`/account/dashboard/admin/investment-payments/${payment.id}`);
+    revalidatePath(`/account/dashboard/admin/investment-payments/${data.paymentId}`);
+    revalidatePath("/account/dashboard/admin/deposits");
     revalidatePath(
-      `/account/dashboard/user/investment-orders/${payment.investmentOrderId}/payment`,
+      `/account/dashboard/user/investment-orders/${result.investmentOrderId}/payment`,
     );
 
     return {

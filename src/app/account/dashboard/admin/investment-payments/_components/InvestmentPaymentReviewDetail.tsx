@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -25,6 +26,7 @@ export default function InvestmentPaymentReviewDetail({
 }: {
   payment: InvestmentPaymentReviewDetails;
 }) {
+  const router = useRouter();
   const [approvedAmount, setApprovedAmount] = useState(
     payment.approvedAmount ?? payment.claimedAmount,
   );
@@ -50,6 +52,7 @@ export default function InvestmentPaymentReviewDetail({
       }
 
       toast.success(result.message);
+      router.refresh();
     });
   }
 
@@ -67,6 +70,7 @@ export default function InvestmentPaymentReviewDetail({
       }
 
       toast.success(result.message);
+      router.refresh();
     });
   }
 
