@@ -26,7 +26,7 @@ export function SavingsProductsHeader() {
         className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
       >
         <Plus className="h-4 w-4" />
-        New savings product
+        New product
       </Link>
     </div>
   );
