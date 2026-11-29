@@ -21,11 +21,15 @@ import {
   type CheckoutPaymentMode,
 } from "@/lib/types/payments/checkout.types";
 
+import InsuranceFunding from "./InsuranceFunding";
+import { getInsuranceCheckoutDetails } from "../_lib/getInsuranceCheckoutDetails";
+
 type CheckoutTargetType =
   | "INVESTMENT_ORDER"
   | "SAVINGS_FUNDING"
   | "WITHDRAWAL_ORDER"
-  | "WITHDRAWAL_FEE";
+  | "WITHDRAWAL_FEE"
+  | "INSURANCE_POLICY";
 
 type InvestmentOrderPaymentFlow = "UPGRADE" | "CAPITAL_UPDATE";
 
@@ -109,7 +113,8 @@ function parseCheckoutRouteInput(
     targetType === "INVESTMENT_ORDER" ||
     targetType === "SAVINGS_FUNDING" ||
     targetType === "WITHDRAWAL_ORDER" ||
-    targetType === "WITHDRAWAL_FEE"
+    targetType === "WITHDRAWAL_FEE" ||
+    targetType === "INSURANCE_POLICY"
   ) {
     const targetId = single(searchParams.targetId);
     const paymentMode = parseCheckoutPaymentMode(searchParams.paymentMode);
@@ -127,8 +132,16 @@ function parseCheckoutRouteInput(
 
     if (
       targetType !== "WITHDRAWAL_ORDER" &&
+      targetType !== "INSURANCE_POLICY" &&
       searchParams.paymentMode !== undefined &&
       paymentMode === null
+    ) {
+      return null;
+    }
+
+    if (
+      targetType === "INSURANCE_POLICY" &&
+      searchParams.paymentMode !== undefined
     ) {
       return null;
     }
@@ -140,12 +153,10 @@ function parseCheckoutRouteInput(
       return null;
     }
 
-    // Investment-order offer flows are only valid for investment orders.
     if (paymentFlow !== null && targetType !== "INVESTMENT_ORDER") {
       return null;
     }
 
-    // Reject an explicitly supplied but invalid payment flow.
     if (
       searchParams.paymentFlow !== undefined &&
       targetType === "INVESTMENT_ORDER" &&
@@ -158,7 +169,10 @@ function parseCheckoutRouteInput(
       targetType,
       targetId,
       fundingMethodType,
-      paymentMode: targetType === "WITHDRAWAL_ORDER" ? null : paymentMode,
+      paymentMode:
+        targetType === "WITHDRAWAL_ORDER" || targetType === "INSURANCE_POLICY"
+          ? null
+          : paymentMode,
       suggestedAmount:
         targetType === "WITHDRAWAL_ORDER" || targetType === "WITHDRAWAL_FEE"
           ? suggestedAmount
@@ -311,6 +325,24 @@ export default async function CheckoutPageView({ searchParams }: PageProps) {
           details={details}
           fundingMethodType={routeInput.fundingMethodType}
           suggestedAmount={routeInput.suggestedAmount}
+        />
+      );
+    }
+
+    case "INSURANCE_POLICY": {
+      const details = await getInsuranceCheckoutDetails(
+        routeInput.targetId,
+        routeInput.fundingMethodType,
+      );
+
+      if (!details) {
+        notFound();
+      }
+
+      return (
+        <InsuranceFunding
+          details={details}
+          fundingMethodType={routeInput.fundingMethodType}
         />
       );
     }

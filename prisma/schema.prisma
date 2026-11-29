@@ -70,6 +70,8 @@ model User {
   //supportVerificationsRepresented SupportVerification[] @relation("SupportVerificationRepresentative")
   supportVerificationsCreated  SupportVerification[] @relation("SupportVerificationCreatedBy")
 
+  createdInsurancePlans InsurancePlan[] @relation("InsurancePlanCreatedBy")
+
   isLegacyUser    Boolean         @default(false)
   migrationStatus MigrationStatus @default(NEW_USER)
   migratedAt      DateTime?
@@ -182,6 +184,9 @@ model FileAsset {
   testimonyVideoFiles              Testimony[]                 @relation("TestimonyVideoFile")
   usersAsProfileAvatar             User[]                      @relation("UserProfileAvatarAsset")
 
+  insurancePlanTermsFiles  InsurancePlan[]   @relation("InsurancePlanTermsFile")
+  insurancePolicyDocuments InsurancePolicy[] @relation("InsurancePolicyDocument")
+
   @@index([uploadedById])
   @@index([type])
   @@index([visibility])
@@ -216,6 +221,8 @@ model InvestorProfile {
   user                    User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
   savingsAccounts         SavingsAccount[]
   withdrawalOrders        WithdrawalOrder[]
+
+  insurancePolicies InsurancePolicy[]
 
   @@index([kycStatus])
   @@index([avatarFileId])
@@ -406,6 +413,8 @@ model InvestmentOrder {
   withdrawalOrders         WithdrawalOrder[]
   withdrawalAllocations    WithdrawalOrderAllocation[]
 
+  insurancePolicies InsurancePolicy[]
+
   @@index([paymentMethodType])
   @@index([platformPaymentMethodId])
   @@index([bankInfoRequestedAt])
@@ -513,6 +522,8 @@ model SavingsAccount {
   savingsFundingIntents   SavingsFundingIntent[]
   transactions            SavingsTransaction[]
   withdrawalAllocations   WithdrawalOrderAllocation[]
+
+  insurancePolicies InsurancePolicy[]
 
   @@index([investorProfileId])
   @@index([savingsProductId])
@@ -1324,8 +1335,274 @@ model ReferralReward {
 
 /// *
 /// * ===========================
+/// *   INSURANCE 
+/// * ===========================
+
+model InsuranceProvider {
+  id                 String   @id @default(cuid())
+  name               String
+  legalName          String?
+  registrationNumber String?
+  country            String?
+  website            String?
+  supportEmail       String?
+  claimsEmail        String?
+  isActive           Boolean  @default(true)
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  insurancePlans InsurancePlan[]
+
+  @@index([isActive])
+  @@index([country])
+  @@map("insurance_provider")
+}
+
+model InsurancePlan {
+  id              String  @id @default(cuid())
+  providerId      String?
+  providerName    String?
+  createdByUserId String
+
+  name        String
+  slug        String  @unique
+  description String?
+
+  productTypes       InsuranceProductType[]
+  premiumCalculation InsurancePremiumCalculation @default(FIXED)
+
+  fixedPremium   Decimal? @db.Decimal(18, 2)
+  premiumRate    Decimal? @db.Decimal(8, 5)
+  minimumPremium Decimal? @db.Decimal(18, 2)
+  maximumPremium Decimal? @db.Decimal(18, 2)
+
+  minimumEligibleAmount Decimal? @db.Decimal(18, 2)
+  maximumEligibleAmount Decimal? @db.Decimal(18, 2)
+
+  coverageDuration     InsuranceCoverageDuration @default(MATCH_PRODUCT_DURATION)
+  coverageDurationDays Int?
+
+  currency String @default("USD")
+
+  benefits     Json?
+  exclusions   Json?
+  terms        Json?
+  termsVersion String?
+
+  termsFileAssetId String?
+
+  status    InsurancePlanStatus @default(DRAFT)
+  sortOrder Int                 @default(0)
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  provider      InsuranceProvider? @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  createdByUser User               @relation("InsurancePlanCreatedBy", fields: [createdByUserId], references: [id])
+  termsFile     FileAsset?         @relation("InsurancePlanTermsFile", fields: [termsFileAssetId], references: [id])
+
+  policies InsurancePolicy[]
+
+  @@index([providerId])
+  @@index([createdByUserId])
+  @@index([sortOrder])
+  @@map("insurance_plan")
+}
+
+model InsurancePolicy {
+  id           String @id @default(cuid())
+  policyNumber String @unique
+
+  investorProfileId String
+  insurancePlanId   String
+
+  investmentOrderId String?
+  savingsAccountId  String?
+
+  status InsurancePolicyStatus @default(PENDING_PAYMENT)
+
+  premiumAmount  Decimal @db.Decimal(18, 2)
+  coverageAmount Decimal @db.Decimal(18, 2)
+  currency       String  @default("USD")
+
+  coverageStartsAt DateTime?
+  coverageEndsAt   DateTime?
+
+  providerPolicyReference String?
+
+  purchasedAt DateTime  @default(now())
+  issuedAt    DateTime?
+  cancelledAt DateTime?
+  expiredAt   DateTime?
+
+  acceptedTerms        Boolean   @default(false)
+  acceptedTermsVersion String?
+  termsAcceptedAt      DateTime?
+
+  planSnapshot  Json
+  termsSnapshot Json
+
+  policyDocumentFileId String?
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  investorProfile InvestorProfile @relation(fields: [investorProfileId], references: [id], onDelete: Restrict)
+  insurancePlan   InsurancePlan   @relation(fields: [insurancePlanId], references: [id], onDelete: Restrict)
+
+  investmentOrder InvestmentOrder? @relation(fields: [investmentOrderId], references: [id], onDelete: Restrict)
+  savingsAccount  SavingsAccount?  @relation(fields: [savingsAccountId], references: [id], onDelete: Restrict)
+
+  policyDocument FileAsset? @relation("InsurancePolicyDocument", fields: [policyDocumentFileId], references: [id])
+
+  payments InsurancePayment[]
+  claims   InsuranceClaim[]
+
+  @@index([investorProfileId])
+  @@index([insurancePlanId])
+  @@index([investmentOrderId])
+  @@index([savingsAccountId])
+  @@index([status])
+  @@index([coverageStartsAt, coverageEndsAt])
+  @@index([providerPolicyReference])
+  @@map("insurance_policy")
+}
+
+model InsurancePayment {
+  id                String @id @default(cuid())
+  insurancePolicyId String
+
+  reference      String  @unique
+  idempotencyKey String? @unique
+
+  amount   Decimal @db.Decimal(18, 2)
+  currency String  @default("USD")
+
+  status InsurancePaymentStatus @default(INITIATED)
+
+  paymentProvider   String?
+  providerReference String?
+
+  paidAt     DateTime?
+  failedAt   DateTime?
+  refundedAt DateTime?
+
+  failureReason String?
+  metadata      Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  insurancePolicy InsurancePolicy @relation(fields: [insurancePolicyId], references: [id], onDelete: Restrict)
+
+  @@index([insurancePolicyId])
+  @@index([status])
+  @@index([paymentProvider, providerReference])
+  @@index([createdAt])
+  @@map("insurance_payment")
+}
+
+model InsuranceClaim {
+  id                String @id @default(cuid())
+  insurancePolicyId String
+
+  claimReference         String  @unique
+  providerClaimReference String?
+
+  status InsuranceClaimStatus @default(SUBMITTED)
+
+  description     String
+  requestedAmount Decimal? @db.Decimal(18, 2)
+  approvedAmount  Decimal? @db.Decimal(18, 2)
+  settledAmount   Decimal? @db.Decimal(18, 2)
+  currency        String   @default("USD")
+
+  submittedAt DateTime  @default(now())
+  reviewedAt  DateTime?
+  resolvedAt  DateTime?
+  settledAt   DateTime?
+
+  settlementReference String?
+
+  decisionReason String?
+  metadata       Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  insurancePolicy InsurancePolicy @relation(fields: [insurancePolicyId], references: [id], onDelete: Restrict)
+
+  @@index([insurancePolicyId])
+  @@index([status])
+  @@index([submittedAt])
+  @@index([providerClaimReference])
+  @@map("insurance_claim")
+}
+
+/// *
+/// * ===========================
 /// *     ENUM & CONSTANTS
 /// * ===========================
+
+enum InsuranceProductType {
+  INVESTMENT_ORDER
+  SAVINGS_ACCOUNT
+}
+
+enum InsurancePremiumCalculation {
+  FIXED
+  PERCENTAGE
+  PROVIDER_QUOTE
+}
+
+enum InsuranceCoverageDuration {
+  MATCH_PRODUCT_DURATION
+  FIXED_DAYS
+}
+
+enum InsurancePlanStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum InsurancePolicyStatus {
+  PENDING_PAYMENT
+  PAYMENT_PROCESSING
+  PENDING_ISSUANCE
+  ACTIVE
+  DECLINED
+  EXPIRED
+  CANCELLED
+  PAYMENT_FAILED
+}
+
+enum InsurancePaymentStatus {
+  INITIATED
+  PENDING_REVIEW
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum InsuranceClaimStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ADDITIONAL_INFORMATION_REQUIRED
+  APPROVED
+  REJECTED
+  SETTLED
+  WITHDRAWN
+}
 
 enum MigrationStatus {
   NEW_USER

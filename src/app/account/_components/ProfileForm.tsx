@@ -10,7 +10,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Camera,
   CheckCircle2,
-  ImagePlus,
   Mail,
   Save,
   Trash2,

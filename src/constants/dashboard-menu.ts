@@ -25,6 +25,7 @@ import {
   LifeBuoy,
   Gift,
   HardDrive,
+  FileClock,
 } from "lucide-react";
 
 export type DashboardRole = "USER" | "MODERATOR" | "ADMIN" | "SUPER_ADMIN";
@@ -79,6 +80,11 @@ export const DASHBOARD_MENU = {
           name: "Personal Savings",
           href: "/account/dashboard/user/savings",
           icon: Briefcase,
+        },
+        {
+          name: "Insurance Center",
+          href: "/account/dashboard/user/insurance",
+          icon: ShieldCheck,
         },
         {
           name: "Performance & Analytics",
@@ -267,6 +273,7 @@ export const DASHBOARD_MENU = {
           href: "/account/dashboard/admin/investment-orders",
           icon: ClipboardList,
         },
+
         {
           name: "Accounting History",
           href: "/account/dashboard/admin/history",
@@ -317,6 +324,11 @@ export const DASHBOARD_MENU = {
           name: "Deposits",
           href: "/account/dashboard/admin/deposits",
           icon: CircleDollarSign,
+        },
+        {
+          name: "Insurance Management",
+          href: "/account/dashboard/admin/insurance",
+          icon: ShieldCheck,
         },
         {
           name: "Transactions",

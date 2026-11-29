@@ -11,6 +11,7 @@ import { TradingViewMarketChart } from "@/components/home/TradingViewMarketChart
 import { getCurrentUserSupportVerification } from "@/lib/support/getCurrentUserSupportVerification";
 import SupportVerificationNotice from "./_components/SupportVerificationNotice";
 import { getSiteConfigurationCached } from "@/lib/site/getSiteConfigurationCached";
+import { ensureInsuranceFeatureAnnouncement } from "@/lib/notifications/ensureInsuranceFeatureAnnouncement";
 
 export default async function Page() {
   const userId = await getCurrentUserId();
@@ -26,6 +27,8 @@ export default async function Page() {
       </div>
     );
   }
+
+  await ensureInsuranceFeatureAnnouncement(userId);
 
   const { userName, stats } = await getUserDashboardDataAction();
   const investmentProfile = await getCurrentUserInvestmentProfileData();

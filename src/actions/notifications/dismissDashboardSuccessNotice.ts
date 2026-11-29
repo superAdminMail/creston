@@ -10,7 +10,10 @@ export async function dismissDashboardSuccessNotice(notificationId: string) {
   const userId = await getCurrentUserId();
 
   if (!userId) {
-    return { ok: false, message: "Please sign in again to dismiss this notice." };
+    return {
+      ok: false,
+      message: "Please sign in again to dismiss this notice.",
+    };
   }
 
   const notification = await prisma.notification.findFirst({
@@ -24,7 +27,10 @@ export async function dismissDashboardSuccessNotice(notificationId: string) {
   });
 
   if (!notification) {
-    return { ok: false, message: "This dashboard notice is no longer available." };
+    return {
+      ok: false,
+      message: "This dashboard notice is no longer available.",
+    };
   }
 
   const metadata = asJsonObject(notification.metadata);
@@ -33,7 +39,8 @@ export async function dismissDashboardSuccessNotice(notificationId: string) {
   if (
     kind !== "INVESTMENT_PAYMENT_APPROVED" &&
     kind !== "SAVINGS_PAYMENT_APPROVED" &&
-    kind !== "INVESTMENT_ORDER_CONFIRMED"
+    kind !== "INVESTMENT_ORDER_CONFIRMED" &&
+    kind !== "INSURANCE_FEATURE_LAUNCH"
   ) {
     return { ok: false, message: "This notice cannot be dismissed here." };
   }

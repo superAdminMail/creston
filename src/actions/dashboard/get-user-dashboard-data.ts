@@ -24,6 +24,7 @@ type DashboardSuccessNotice = {
   title: string;
   message: string;
   href: string | null;
+  variant: "success" | "feature";
 };
 
 export type UserDashboardAsset = {
@@ -151,12 +152,20 @@ export async function getUserDashboardDataAction(): Promise<UserDashboardData> {
     const metadata = asJsonObject(notification.metadata);
     const kind = metadata.dashboardNoticeKind;
 
-    if (
-      metadata.dashboardDismissedAt ||
-      (kind !== "INVESTMENT_PAYMENT_APPROVED" &&
-        kind !== "SAVINGS_PAYMENT_APPROVED" &&
-        kind !== "INVESTMENT_ORDER_CONFIRMED")
-    ) {
+    if (metadata.dashboardDismissedAt) {
+      return [];
+    }
+
+    const variant: DashboardSuccessNotice["variant"] | null =
+      kind === "INSURANCE_FEATURE_LAUNCH"
+        ? "feature"
+        : kind === "INVESTMENT_PAYMENT_APPROVED" ||
+            kind === "SAVINGS_PAYMENT_APPROVED" ||
+            kind === "INVESTMENT_ORDER_CONFIRMED"
+          ? "success"
+          : null;
+
+    if (!variant) {
       return [];
     }
 
@@ -166,6 +175,7 @@ export async function getUserDashboardDataAction(): Promise<UserDashboardData> {
         title: notification.title,
         message: notification.message,
         href: notification.link,
+        variant,
       },
     ];
   });
