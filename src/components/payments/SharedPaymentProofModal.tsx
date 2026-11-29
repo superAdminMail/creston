@@ -528,10 +528,10 @@ export default function SharedPaymentProofModal({
                       payment.
                     </p>
 
-                    <div className="mt-4 w-full max-w-xs">
+                    <div className="mt-4 w-full max-w-xs rounded-xl bg-slate-800 p-2 dark:bg-white">
                       <UploadButton
                         endpoint="photoManager"
-                        className="ut-button:mt-0 ut-button:inline-flex ut-button:h-11 ut-button:w-full ut-button:items-center ut-button:justify-center ut-button:rounded-full ut-button:border ut-button:border-slate-900 ut-button:bg-slate-950 ut-button:px-5 ut-button:text-sm ut-button:font-semibold ut-button:text-white ut-button:shadow-sm ut-button:transition ut-button:hover:bg-slate-800 ut-button:disabled:opacity-60 dark:ut-button:border-white dark:ut-button:bg-white dark:ut-button:text-slate-950 dark:ut-button:hover:bg-slate-200"
+                        className="ut-button:mt-0 ut-button:h-11 ut-button:w-full ut-button:rounded-full ut-button:border-0 ut-button:bg-white ut-button:px-5 ut-button:text-sm ut-button:font-semibold ut-button:!text-slate-950 ut-button:shadow-sm ut-button:transition ut-button:hover:bg-slate-100 ut-button:disabled:opacity-60 dark:ut-button:bg-slate-950 dark:ut-button:!text-white dark:ut-button:hover:bg-slate-800"
                         onClientUploadComplete={async (res) => {
                           try {
                             const file = res?.[0];

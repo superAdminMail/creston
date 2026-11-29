@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { runDailyAccrual } from "@/lib/jobs/runDailyAccrual";
 import { runDailyProfitSettlement } from "@/lib/jobs/runDailyProfitSettlement";
+import { expireInsurancePolicies } from "@/lib/types/insurance/expireInsurancePolicies";
 
 function isVercelCron(request: Request) {
   return request.headers.get("x-vercel-cron") === "1";
@@ -22,14 +23,16 @@ function isAuthorized(request: Request) {
 }
 
 async function runJobs() {
-  const [accrual, settlement] = await Promise.allSettled([
+  const [accrual, settlement, insuranceExpiry] = await Promise.allSettled([
     runDailyAccrual(),
     runDailyProfitSettlement(),
+    expireInsurancePolicies(),
   ]);
 
   return {
     accrual,
     settlement,
+    insuranceExpiry,
   };
 }
 
@@ -58,10 +61,13 @@ export async function GET(request: Request) {
   }
 
   const jobs = await runJobs();
+
   const formattedJobs = {
     accrual: formatSettledJob(jobs.accrual),
     settlement: formatSettledJob(jobs.settlement),
+    insuranceExpiry: formatSettledJob(jobs.insuranceExpiry),
   };
+
   const failures = Object.entries(formattedJobs)
     .filter(([, job]) => job.status === "rejected")
     .map(([name, job]) => ({

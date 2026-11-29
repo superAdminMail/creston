@@ -59,6 +59,17 @@ export const ourFileRouter = {
     .onUploadComplete(async ({ metadata }) => ({
       uploadedBy: metadata.user.id,
     })),
+  insurancePolicyDocument: f({
+    pdf: {
+      maxFileSize: "8MB",
+      maxFileCount: 1,
+    },
+  })
+    .middleware(() => handleAuth())
+
+    .onUploadComplete(async ({ metadata }) => ({
+      uploadedBy: metadata.user.id,
+    })),
 
   conversationImage: f({
     image: {
