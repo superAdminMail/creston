@@ -65,6 +65,8 @@ export type InsurancePlanDTO = {
   slug: string;
   description: string | null;
 
+  providerName: string | null;
+
   productTypes: InsuranceProductTypeDTO[];
 
   premium: {

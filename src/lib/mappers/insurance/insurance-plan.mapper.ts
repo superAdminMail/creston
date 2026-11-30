@@ -189,6 +189,8 @@ export function mapInsurancePlanToDTO(
         }
       : null,
 
+    providerName: plan.providerName,
+
     statistics: {
       totalPolicies: plan._count.policies,
       activePolicies: plan.policies.filter(

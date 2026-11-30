@@ -288,8 +288,8 @@ export default function UserInsurancePlansClient({
 
         {filteredPlans.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border px-6 py-16 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
-              <ShieldPlus className="h-7 w-7 text-muted-foreground" />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/20">
+              <ShieldPlus className="h-7 w-7 text-blue-600" />
             </div>
 
             <h3 className="mt-4 font-semibold">No insurance plans found</h3>
@@ -333,7 +333,7 @@ export default function UserInsurancePlansClient({
                         {plan.productTypes.map((planProductType) => (
                           <span
                             key={planProductType}
-                            className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                            className="rounded-full border border-border bg-muted/20 px-2.5 py-1 text-xs font-medium text-muted-foreground"
                           >
                             {getProductTypeLabel(planProductType)}
                           </span>
@@ -346,15 +346,11 @@ export default function UserInsurancePlansClient({
                         {plan.name}
                       </h3>
 
-                      <p className="text-sm text-muted-foreground">
-                        {plan.provider?.name || plan.providerName ? (
-                          <p className="text-sm text-muted-foreground">
-                            Provided by{" "}
-                            {plan.provider?.name ?? plan.providerName}
-                          </p>
-                        ) : null}
-                      </p>
-
+                      {plan.provider?.name || plan.providerName ? (
+                        <p className="text-sm text-muted-foreground">
+                          Provided by {plan.provider?.name ?? plan.providerName}
+                        </p>
+                      ) : null}
                       {plan.description ? (
                         <p className="line-clamp-3 text-sm leading-6 text-muted-foreground">
                           {plan.description}
@@ -363,7 +359,7 @@ export default function UserInsurancePlansClient({
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="rounded-xl bg-muted/40 p-4">
+                      <div className="rounded-xl bg-muted/20 p-4 hidden">
                         <p className="text-xs font-medium text-muted-foreground">
                           Premium
                         </p>
@@ -387,7 +383,7 @@ export default function UserInsurancePlansClient({
                         ) : null}
                       </div>
 
-                      <div className="rounded-xl bg-muted/40 p-4">
+                      <div className="rounded-xl bg-muted/20 p-4 ">
                         <p className="text-xs font-medium text-muted-foreground">
                           Eligible amount
                         </p>

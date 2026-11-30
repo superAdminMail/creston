@@ -249,7 +249,7 @@ export default function InsurancePlanDetailsClient({
             <DetailItem label="Plan slug" value={plan.slug} />
             <DetailItem
               label="Provider"
-              value={plan.provider?.name ?? "No provider assigned"}
+              value={plan.provider?.name ?? plan.providerName}
             />
             <DetailItem label="Display order" value={plan.sortOrder} />
             <DetailItem label="Created" value={formatDate(plan.createdAt)} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -25,12 +25,25 @@ import type {
 } from "@/lib/types/insurance/user/insurance-purchase.dto";
 import { purchaseInsurancePolicyAction } from "@/actions/user/insurance/purchaseInsurancePolicyAction";
 import { toast } from "sonner";
+import { getInsurancePricingPreviewAction } from "@/actions/user/insurance/getInsurancePricingPreviewAction";
 
 type InsurancePurchaseClientProps = {
   productType: InsuranceProductType;
   product: InsurancePurchaseProductDTO;
   plans: InsurancePurchasePlanDTO[];
   selectedPlanId: string | null;
+};
+
+type InsurancePricingPreview = {
+  eligibleAmount: string;
+  coverageAmount: string;
+  premiumAmount: string;
+  coverageDays: number;
+  currency: string;
+  planId: string;
+  planName: string;
+  providerName: string | null;
+  termsVersion: string | null;
 };
 
 function formatMoney(amount: number, currency: string) {
@@ -123,20 +136,91 @@ export default function InsurancePurchaseClient({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const [pricingPreview, setPricingPreview] =
+    useState<InsurancePricingPreview | null>(null);
+
+  const [isLoadingPreview, setIsLoadingPreview] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+
   const isInvestment = productType === "INVESTMENT_ORDER";
 
   const productLabel = isInvestment ? "Investment order" : "Savings account";
 
-  const coverageDuration = selectedPlan
-    ? selectedPlan.coverageDuration === "MATCH_PRODUCT_DURATION"
-      ? "Matches product duration"
-      : formatDuration(selectedPlan.coverageDurationDays)
-    : "Not specified";
+  useEffect(() => {
+    if (!selectedPlan) {
+      setPricingPreview(null);
+      setPreviewError(null);
+      setIsLoadingPreview(false);
+      return;
+    }
 
-  const canContinue = Boolean(selectedPlan && termsAccepted && !isSubmitting);
+    let active = true;
+
+    async function loadPricingPreview() {
+      setIsLoadingPreview(true);
+      setPricingPreview(null);
+      setPreviewError(null);
+      setErrorMessage(null);
+      setTermsAccepted(false);
+
+      try {
+        const result = await getInsurancePricingPreviewAction({
+          productType,
+          productId: product.id,
+          planId: selectedPlan.id,
+        });
+
+        if (!active) {
+          return;
+        }
+
+        if (!result.success) {
+          setPreviewError(result.error);
+          return;
+        }
+
+        setPricingPreview(result.preview);
+      } catch {
+        if (active) {
+          setPreviewError(
+            "Unable to calculate your insurance premium. Please try again.",
+          );
+        }
+      } finally {
+        if (active) {
+          setIsLoadingPreview(false);
+        }
+      }
+    }
+
+    loadPricingPreview();
+
+    return () => {
+      active = false;
+    };
+  }, [productType, product.id, selectedPlan?.id]);
+
+  const coverageDuration = pricingPreview
+    ? formatDuration(pricingPreview.coverageDays)
+    : "Not available";
+
+  const canContinue = Boolean(
+    selectedPlan &&
+    pricingPreview &&
+    pricingPreview.planId === selectedPlan.id &&
+    termsAccepted &&
+    !isSubmitting &&
+    !isLoadingPreview,
+  );
 
   async function handleContinue() {
-    if (!selectedPlan || !termsAccepted || isSubmitting) {
+    if (
+      !selectedPlan ||
+      !pricingPreview ||
+      pricingPreview.planId !== selectedPlan.id ||
+      !termsAccepted ||
+      isSubmitting
+    ) {
       return;
     }
 
@@ -148,7 +232,8 @@ export default function InsurancePurchaseClient({
         productType,
         productId: product.id,
         planId: selectedPlan.id,
-        acceptedTermsVersion: selectedPlan.termsVersion,
+        acceptedTermsVersion:
+          pricingPreview.termsVersion ?? selectedPlan.termsVersion,
         termsAccepted: true,
       });
 
@@ -168,6 +253,39 @@ export default function InsurancePurchaseClient({
       );
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function handleRetryPreview() {
+    if (!selectedPlan) {
+      return;
+    }
+
+    setIsLoadingPreview(true);
+    setPricingPreview(null);
+    setPreviewError(null);
+    setTermsAccepted(false);
+    setErrorMessage(null);
+
+    try {
+      const result = await getInsurancePricingPreviewAction({
+        productType,
+        productId: product.id,
+        planId: selectedPlan.id,
+      });
+
+      if (!result.success) {
+        setPreviewError(result.error);
+        return;
+      }
+
+      setPricingPreview(result.preview);
+    } catch {
+      setPreviewError(
+        "Unable to calculate your insurance premium. Please try again.",
+      );
+    } finally {
+      setIsLoadingPreview(false);
     }
   }
 
@@ -295,9 +413,9 @@ export default function InsurancePurchaseClient({
                   {selectedPlan.name}
                 </h2>
 
-                {selectedPlan.providerName && (
+                {pricingPreview?.providerName && (
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    Provided by {selectedPlan.providerName}
+                    Provided by {pricingPreview.providerName}
                   </p>
                 )}
               </div>
@@ -321,9 +439,23 @@ export default function InsurancePurchaseClient({
                 Insurance premium
               </p>
 
-              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-900 dark:text-white">
-                {formatMoney(selectedPlan.premiumAmount, selectedPlan.currency)}
-              </p>
+              {isLoadingPreview ? (
+                <div className="mt-3 flex items-center gap-2 text-sm text-slate-500">
+                  <Loader2 className="size-4 animate-spin" />
+                  Calculating premium...
+                </div>
+              ) : pricingPreview ? (
+                <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-900 dark:text-white">
+                  {formatMoney(
+                    Number(pricingPreview.premiumAmount),
+                    pricingPreview.currency,
+                  )}
+                </p>
+              ) : (
+                <p className="mt-2 text-sm font-medium text-slate-400">
+                  Pricing unavailable
+                </p>
+              )}
 
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Pay separately during checkout
@@ -336,16 +468,79 @@ export default function InsurancePurchaseClient({
               </p>
 
               <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white">
-                {coverageDuration}
+                {isLoadingPreview
+                  ? "Calculating..."
+                  : pricingPreview
+                    ? coverageDuration
+                    : "Not available"}
               </p>
 
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {selectedPlan.coverageDuration === "MATCH_PRODUCT_DURATION"
-                  ? "Aligned with your investment term"
+                  ? isInvestment
+                    ? "Aligned with your investment term"
+                    : "Standard savings coverage period"
                   : "Specified by the insurance plan"}
               </p>
             </div>
           </div>
+
+          {pricingPreview && (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Coverage amount
+                </p>
+
+                <p className="mt-2 text-lg font-semibold tabular-nums text-slate-900 dark:text-white">
+                  {formatMoney(
+                    Number(pricingPreview.coverageAmount),
+                    pricingPreview.currency,
+                  )}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Eligible capital
+                </p>
+
+                <p className="mt-2 text-lg font-semibold tabular-nums text-slate-900 dark:text-white">
+                  {formatMoney(
+                    Number(pricingPreview.eligibleAmount),
+                    pricingPreview.currency,
+                  )}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {previewError && (
+            <div
+              role="alert"
+              className="mt-4 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/30"
+            >
+              <div className="flex items-start gap-3">
+                <Info className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+
+                <p className="text-sm leading-6 text-amber-800 dark:text-amber-300">
+                  {previewError}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleRetryPreview}
+                disabled={isLoadingPreview}
+                className="inline-flex w-fit items-center justify-center gap-2 rounded-lg border border-amber-300 px-3 py-2 text-sm font-medium text-amber-800 transition hover:bg-amber-100 disabled:opacity-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950"
+              >
+                {isLoadingPreview && (
+                  <Loader2 className="size-4 animate-spin" />
+                )}
+                Retry pricing
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="border-t border-slate-100 dark:border-slate-800">
@@ -393,10 +588,11 @@ export default function InsurancePurchaseClient({
                 icon="info"
               />
 
-              {selectedPlan.termsVersion && (
+              {(pricingPreview?.termsVersion ?? selectedPlan.termsVersion) && (
                 <div className="border-t border-slate-100 pt-4 dark:border-slate-800">
                   <p className="text-xs text-slate-400">
-                    Terms version: {selectedPlan.termsVersion}
+                    Terms version:{" "}
+                    {pricingPreview?.termsVersion ?? selectedPlan.termsVersion}
                   </p>
                 </div>
               )}
@@ -460,9 +656,28 @@ export default function InsurancePurchaseClient({
             </span>
 
             <span className="text-right font-medium text-slate-900 dark:text-white">
-              {coverageDuration}
+              {isLoadingPreview
+                ? "Calculating..."
+                : pricingPreview
+                  ? coverageDuration
+                  : "Not available"}
             </span>
           </div>
+
+          {pricingPreview && (
+            <div className="flex items-start justify-between gap-4 text-sm">
+              <span className="text-slate-500 dark:text-slate-400">
+                Coverage amount
+              </span>
+
+              <span className="text-right font-medium tabular-nums text-slate-900 dark:text-white">
+                {formatMoney(
+                  Number(pricingPreview.coverageAmount),
+                  pricingPreview.currency,
+                )}
+              </span>
+            </div>
+          )}
 
           <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-slate-800">
             <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -470,7 +685,14 @@ export default function InsurancePurchaseClient({
             </span>
 
             <span className="text-xl font-bold tabular-nums text-slate-900 dark:text-white">
-              {formatMoney(selectedPlan.premiumAmount, selectedPlan.currency)}
+              {isLoadingPreview
+                ? "Calculating..."
+                : pricingPreview
+                  ? formatMoney(
+                      Number(pricingPreview.premiumAmount),
+                      pricingPreview.currency,
+                    )
+                  : "Unavailable"}
             </span>
           </div>
         </div>
@@ -480,7 +702,7 @@ export default function InsurancePurchaseClient({
             <input
               type="checkbox"
               checked={termsAccepted}
-              disabled={isSubmitting}
+              disabled={!pricingPreview || isLoadingPreview || isSubmitting}
               onChange={(event) => {
                 setTermsAccepted(event.target.checked);
                 setErrorMessage(null);
@@ -493,8 +715,12 @@ export default function InsurancePurchaseClient({
               <span className="font-semibold text-slate-900 dark:text-white">
                 {selectedPlan.name}
               </span>
-              {selectedPlan.termsVersion && (
-                <> (version {selectedPlan.termsVersion})</>
+              {(pricingPreview?.termsVersion ?? selectedPlan.termsVersion) && (
+                <>
+                  {" "}
+                  (version{" "}
+                  {pricingPreview?.termsVersion ?? selectedPlan.termsVersion})
+                </>
               )}
               .
             </span>
