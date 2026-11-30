@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import {
   InsurancePolicyStatus,
   InsuranceProductType,
-  InsurancePremiumCalculation,
 } from "@/generated/prisma";
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
@@ -22,14 +21,6 @@ type SearchParams = {
 };
 
 type NumericValue = Prisma.Decimal | number | string | null;
-
-type PremiumCalculationInput = {
-  premiumCalculation: InsurancePremiumCalculation;
-  fixedPremium: Prisma.Decimal | null;
-  premiumRate: Prisma.Decimal | null;
-  minimumPremium: Prisma.Decimal | null;
-  maximumPremium: Prisma.Decimal | null;
-};
 
 const ACTIVE_POLICY_STATUSES: InsurancePolicyStatus[] = [
   "PENDING_PAYMENT",
@@ -70,31 +61,6 @@ function toStringArray(value: Prisma.JsonValue | undefined): string[] {
   }
 
   return [String(value)];
-}
-
-function calculatePremium(
-  plan: PremiumCalculationInput,
-  eligibleAmount: number,
-): number {
-  let premium = 0;
-
-  if (plan.premiumCalculation === "FIXED") {
-    premium = toNumber(plan.fixedPremium);
-  }
-
-  if (plan.premiumCalculation === "PERCENTAGE") {
-    premium = (eligibleAmount * toNumber(plan.premiumRate)) / 100;
-  }
-
-  if (plan.minimumPremium !== null) {
-    premium = Math.max(premium, toNumber(plan.minimumPremium));
-  }
-
-  if (plan.maximumPremium !== null) {
-    premium = Math.min(premium, toNumber(plan.maximumPremium));
-  }
-
-  return Number(premium.toFixed(2));
 }
 
 export default async function InsurancePurchasePage({
@@ -305,14 +271,16 @@ export default async function InsurancePurchasePage({
     notFound();
   }
 
-  if (plan.coverageDuration === "FIXED_DAYS" && !plan.coverageDurationDays) {
-    notFound();
+  if (plan.coverageDuration === "FIXED_DAYS") {
+    if (plan.coverageDurationDays === null || plan.coverageDurationDays <= 0) {
+      notFound();
+    }
   }
 
   if (
     plan.coverageDuration === "MATCH_PRODUCT_DURATION" &&
     productType === "INVESTMENT_ORDER" &&
-    !product.durationDays
+    (!product.durationDays || product.durationDays <= 0)
   ) {
     notFound();
   }
@@ -324,7 +292,7 @@ export default async function InsurancePurchasePage({
     description: plan.description,
     currency: plan.currency,
     premiumCalculation: plan.premiumCalculation,
-    premiumAmount: calculatePremium(plan, product.amount),
+    premiumAmount: 0,
     coverageDuration: plan.coverageDuration,
     coverageDurationDays: plan.coverageDurationDays,
     benefits: toStringArray(plan.benefits),

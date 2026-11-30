@@ -211,7 +211,7 @@ export default function DeleteInsurancePlanDialog({
           )}
         </div>
 
-        <DialogFooter className="flex flex-col-reverse gap-2 border-t bg-muted/30 p-4 sm:flex-row sm:justify-end">
+        <DialogFooter className="flex flex-col-reverse gap-2 border-t bg-muted/30 px-4 p-4 sm:flex-row sm:justify-end">
           <Button
             variant="outline"
             className="w-full sm:w-auto"

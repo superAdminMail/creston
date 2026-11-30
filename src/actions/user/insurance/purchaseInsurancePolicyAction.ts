@@ -1,17 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-
 import {
   InsurancePolicyStatus,
   InsuranceProductType,
-  InsurancePremiumCalculation,
 } from "@/generated/prisma";
-import type { Prisma } from "@/generated/prisma";
+import { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/getCurrentUser";
-
 import { randomBytes, randomUUID } from "node:crypto";
+import { calculateInsurancePricing } from "@/lib/services/insurance/insurancePricingEngine";
 
 type PurchaseInsurancePolicyInput = {
   productType: InsuranceProductType;
@@ -39,61 +37,12 @@ const BLOCKING_POLICY_STATUSES: InsurancePolicyStatus[] = [
   "ACTIVE",
 ];
 
-function toNumber(value: Prisma.Decimal | number | string | null): number {
-  return Number(value ?? 0);
-}
-
 function toStringArray(value: Prisma.JsonValue | null): string[] {
   if (!Array.isArray(value)) {
     return [];
   }
 
   return value.filter((item): item is string => typeof item === "string");
-}
-
-function calculatePremium(
-  plan: {
-    premiumCalculation: InsurancePremiumCalculation;
-    fixedPremium: Prisma.Decimal | null;
-    premiumRate: Prisma.Decimal | null;
-    minimumPremium: Prisma.Decimal | null;
-    maximumPremium: Prisma.Decimal | null;
-  },
-  eligibleAmount: number,
-): number {
-  let premium = 0;
-
-  if (plan.premiumCalculation === "FIXED") {
-    if (plan.fixedPremium === null) {
-      throw new Error("This insurance plan has no configured premium.");
-    }
-
-    premium = toNumber(plan.fixedPremium);
-  } else if (plan.premiumCalculation === "PERCENTAGE") {
-    if (plan.premiumRate === null) {
-      throw new Error("This insurance plan has no configured premium rate.");
-    }
-
-    premium = (eligibleAmount * toNumber(plan.premiumRate)) / 100;
-  } else {
-    throw new Error("This insurance plan requires a provider quote.");
-  }
-
-  if (plan.minimumPremium !== null) {
-    premium = Math.max(premium, toNumber(plan.minimumPremium));
-  }
-
-  if (plan.maximumPremium !== null) {
-    premium = Math.min(premium, toNumber(plan.maximumPremium));
-  }
-
-  const roundedPremium = Number(premium.toFixed(2));
-
-  if (!Number.isFinite(roundedPremium) || roundedPremium <= 0) {
-    throw new Error("The calculated insurance premium is invalid.");
-  }
-
-  return roundedPremium;
 }
 
 export async function purchaseInsurancePolicyAction(
@@ -138,9 +87,9 @@ export async function purchaseInsurancePolicyAction(
 
     const result = await prisma.$transaction(
       async (tx) => {
-        let eligibleAmount = 0;
+        let eligibleAmount = new Prisma.Decimal(0);
         let currency = "";
-        let durationDays: number | null = null;
+        let investmentDurationDays: number | null = null;
         let investmentOrderId: string | null = null;
         let savingsAccountId: string | null = null;
 
@@ -165,15 +114,15 @@ export async function purchaseInsurancePolicyAction(
             },
           });
 
-          if (!order || toNumber(order.amountPaid) < toNumber(order.amount)) {
+          if (!order || order.amountPaid.lt(order.amount)) {
             throw new Error(
               "This investment order is no longer eligible for insurance.",
             );
           }
 
-          eligibleAmount = toNumber(order.amount);
+          eligibleAmount = order.amount;
           currency = order.currency;
-          durationDays = order.investmentPlan.durationDays;
+          investmentDurationDays = order.investmentPlan.durationDays;
           investmentOrderId = order.id;
         } else {
           const account = await tx.savingsAccount.findFirst({
@@ -213,7 +162,7 @@ export async function purchaseInsurancePolicyAction(
             );
           }
 
-          eligibleAmount = toNumber(account.balance);
+          eligibleAmount = account.balance;
           currency = account.currency;
           savingsAccountId = account.id;
         }
@@ -271,54 +220,29 @@ export async function purchaseInsurancePolicyAction(
           );
         }
 
-        if (
-          plan.minimumEligibleAmount !== null &&
-          eligibleAmount < toNumber(plan.minimumEligibleAmount)
-        ) {
-          throw new Error(
-            "The selected product does not meet this plan's minimum eligibility amount.",
-          );
-        }
-
-        if (
-          plan.maximumEligibleAmount !== null &&
-          eligibleAmount > toNumber(plan.maximumEligibleAmount)
-        ) {
-          throw new Error(
-            "The selected product exceeds this plan's maximum eligibility amount.",
-          );
-        }
-
-        if (
-          plan.coverageDuration === "FIXED_DAYS" &&
-          (!plan.coverageDurationDays || plan.coverageDurationDays <= 0)
-        ) {
-          throw new Error(
-            "This insurance plan has an invalid coverage duration.",
-          );
-        }
-
-        if (
-          plan.coverageDuration === "MATCH_PRODUCT_DURATION" &&
-          input.productType === "INVESTMENT_ORDER" &&
-          (!durationDays || durationDays <= 0)
-        ) {
-          throw new Error(
-            "The selected investment has no valid duration for this insurance plan.",
-          );
-        }
-
         if (input.acceptedTermsVersion !== plan.termsVersion) {
           throw new Error(
             "The insurance terms have changed. Please review and accept the latest terms.",
           );
         }
 
-        const premiumAmount = calculatePremium(plan, eligibleAmount);
+        const pricing = calculateInsurancePricing({
+          plan,
+          eligibleAmount,
+          productType: input.productType,
+          investmentDurationDays,
+        });
+
+        const {
+          eligibleAmount: validatedCapital,
+          coverageDays,
+          premiumAmount,
+        } = pricing;
+
         const termsAcceptedAt = new Date();
         const policyId = randomUUID();
 
-        const referenceDate = new Date()
+        const referenceDate = termsAcceptedAt
           .toISOString()
           .slice(0, 10)
           .replaceAll("-", "");
@@ -326,6 +250,7 @@ export async function purchaseInsurancePolicyAction(
         const policyNumber = `POL-${referenceDate}-${randomBytes(4).toString("hex").toUpperCase()}`;
 
         const paymentReference = `INSP-${referenceDate}-${randomBytes(4).toString("hex").toUpperCase()}`;
+
         const benefits = toStringArray(plan.benefits);
         const exclusions = toStringArray(plan.exclusions);
         const terms = toStringArray(plan.terms);
@@ -342,11 +267,14 @@ export async function purchaseInsurancePolicyAction(
           premiumRate: plan.premiumRate?.toString() ?? "",
           minimumPremium: plan.minimumPremium?.toString() ?? "",
           maximumPremium: plan.maximumPremium?.toString() ?? "",
+          minimumEligibleAmount: plan.minimumEligibleAmount?.toString() ?? "",
+          maximumEligibleAmount: plan.maximumEligibleAmount?.toString() ?? "",
           coverageDuration: plan.coverageDuration,
           coverageDurationDays: plan.coverageDurationDays ?? 0,
-          eligibleAmount: eligibleAmount.toFixed(2),
+          resolvedCoverageDays: coverageDays,
+          eligibleAmount: validatedCapital.toFixed(2),
           premiumAmount: premiumAmount.toFixed(2),
-          coverageAmount: eligibleAmount.toFixed(2),
+          coverageAmount: validatedCapital.toFixed(2),
         };
 
         const termsSnapshot: Prisma.InputJsonValue = {
@@ -367,7 +295,7 @@ export async function purchaseInsurancePolicyAction(
             savingsAccountId,
             status: "PENDING_PAYMENT",
             premiumAmount,
-            coverageAmount: eligibleAmount,
+            coverageAmount: validatedCapital,
             currency,
             acceptedTermsVersion: plan.termsVersion,
             termsAcceptedAt,
@@ -392,6 +320,7 @@ export async function purchaseInsurancePolicyAction(
               productType: input.productType,
               productId: input.productId,
               insurancePlanId: plan.id,
+              coverageDays,
             },
           },
         });
