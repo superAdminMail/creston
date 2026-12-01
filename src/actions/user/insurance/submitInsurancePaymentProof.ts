@@ -306,7 +306,7 @@ export async function submitInsurancePaymentProof(
             userId: admin.id,
             title: "Insurance Payment Proof Submitted",
             message: `A payment proof has been submitted for insurance policy ${policy.id} in ${payment.currency} and is awaiting review.`,
-            link: `/account/dashboard/admin/payments/${payment.id}`,
+            link: `/account/dashboard/admin/insurance/payments/${payment.id}/review`,
             metadata: {
               kind: "INSURANCE_PAYMENT_PROOF_SUBMITTED",
               insurancePolicyId: policy.id,
