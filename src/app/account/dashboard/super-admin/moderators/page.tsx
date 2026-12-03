@@ -18,6 +18,7 @@ export default async function SuperAdminModeratorsPage() {
       searchPlaceholder="Search moderators by name, email, or joined date..."
       users={data.users}
       stats={data.stats}
+      canManageRoles
     />
   );
 }

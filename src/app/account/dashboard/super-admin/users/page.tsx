@@ -21,6 +21,7 @@ export default async function SuperAdminUsersPage() {
       stats={data.stats}
       canSuspendUsers
       showMigrationControls
+      canManageRoles
     />
   );
 }

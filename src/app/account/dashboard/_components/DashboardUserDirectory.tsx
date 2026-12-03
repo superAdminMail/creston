@@ -36,6 +36,7 @@ import { UserDirectoryMobileCard } from "./UserDirectoryMobileCard";
 import { UserDirectoryTable } from "./UserDirectoryTable";
 import { UserMigrationControls } from "./UserMigrationControls";
 import { DASHBOARD_PAGE_SURFACE_CLASS } from "./dashboardSurfaces";
+import { ChangeUserRoleDialog } from "../super-admin/_components/ChangeUserRoleDialog";
 
 const PAGE_SIZE = 10;
 
@@ -65,6 +66,7 @@ type DashboardUserDirectoryProps = {
     totalManagedFunds: number;
   };
   canSuspendUsers?: boolean;
+  canManageRoles?: boolean;
   showMigrationControls?: boolean;
 };
 
@@ -79,6 +81,7 @@ export function DashboardUserDirectory({
   users,
   stats,
   canSuspendUsers = false,
+  canManageRoles = false,
   showMigrationControls = false,
 }: DashboardUserDirectoryProps) {
   const [query, setQuery] = useState("");
@@ -95,6 +98,9 @@ export function DashboardUserDirectory({
 
   const [userActionTarget, setUserActionTarget] =
     useState<UserActionTarget>(null);
+
+  const [roleChangeTarget, setRoleChangeTarget] =
+    useState<DashboardDirectoryUser | null>(null);
 
   const filteredUsers = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -121,7 +127,6 @@ export function DashboardUserDirectory({
   const totalPages = Math.ceil(filteredUsers.length / PAGE_SIZE);
   const pageCount = Math.max(1, totalPages);
 
-  
   const safeCurrentPage = Math.min(currentPage, pageCount);
 
   useEffect(() => {
@@ -164,6 +169,18 @@ export function DashboardUserDirectory({
     mode: UserActionMode,
   ) {
     setUserActionTarget({ user, mode });
+  }
+
+  function openChangeRoleDialog(user: DashboardDirectoryUser) {
+    if (!canManageRoles) return;
+
+    setRoleChangeTarget(user);
+  }
+
+  function handleRoleUpdated(nextUser: DashboardDirectoryUser) {
+    setSelectedUser((current) =>
+      current?.id === nextUser.id ? nextUser : current,
+    );
   }
 
   function openDeleteUserDialog(user: DashboardDirectoryUser) {
@@ -232,6 +249,8 @@ export function DashboardUserDirectory({
                   key={user.id}
                   user={user}
                   canSuspendUsers={canSuspendUsers}
+                  canManageRoles={canManageRoles}
+                  openChangeRoleDialog={openChangeRoleDialog}
                   openUser={openUser}
                   openUserActionDialog={openUserActionDialog}
                   openDeleteUserDialog={openDeleteUserDialog}
@@ -248,10 +267,13 @@ export function DashboardUserDirectory({
             <UserDirectoryTable
               users={paginatedUsers}
               canSuspendUsers={canSuspendUsers}
+              canManageRoles={canManageRoles}
               onOpenUser={openUser}
               onOpenUserAction={openUserActionDialog}
               onOpenDeleteUser={openDeleteUserDialog}
+              onOpenChangeRole={openChangeRoleDialog}
             />
+
             <div className="flex flex-col gap-4 border-t border-border/60 pt-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
               <p
                 className="text-sm text-slate-500 dark:text-slate-400"
@@ -317,6 +339,14 @@ export function DashboardUserDirectory({
         onUserUpdated={(updatedUser) => {
           setSelectedUser(updatedUser);
         }}
+      />
+
+      <ChangeUserRoleDialog
+        target={roleChangeTarget}
+        onOpenChange={(open: boolean) => {
+          if (!open) setRoleChangeTarget(null);
+        }}
+        onUserUpdated={handleRoleUpdated}
       />
 
       <UserDirectoryDetailsDialog
