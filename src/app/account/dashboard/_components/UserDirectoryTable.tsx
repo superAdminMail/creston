@@ -17,12 +17,14 @@ type UserActionMode = "suspend" | "unsuspend";
 type UserDirectoryTableProps = {
   users: DashboardDirectoryUser[];
   canSuspendUsers: boolean;
+  canManageRoles: boolean;
   onOpenUser: (user: DashboardDirectoryUser) => void;
   onOpenUserAction: (
     user: DashboardDirectoryUser,
     mode: UserActionMode,
   ) => void;
   onOpenDeleteUser: (user: DashboardDirectoryUser) => void;
+  onOpenChangeRole: (user: DashboardDirectoryUser) => void;
 };
 
 const headerClass =
@@ -43,9 +45,11 @@ function FinancialCell({ amount }: { amount: number }) {
 export function UserDirectoryTable({
   users,
   canSuspendUsers,
+  canManageRoles,
   onOpenUser,
   onOpenUserAction,
   onOpenDeleteUser,
+  onOpenChangeRole,
 }: UserDirectoryTableProps) {
   return (
     <div
@@ -94,7 +98,6 @@ export function UserDirectoryTable({
                 key={user.id}
                 className="group transition-colors hover:bg-sky-50/50 dark:hover:bg-sky-400/[0.035]"
               >
-                {/* User identity */}
                 <td className={`${cellClass} min-w-[240px]`}>
                   <button
                     type="button"
@@ -122,46 +125,41 @@ export function UserDirectoryTable({
                   </button>
                 </td>
 
-                {/* Access role */}
                 <td className={cellClass}>{getRoleBadge(user.role)}</td>
 
-                {/* Verification status */}
                 <td className={cellClass}>
                   {getVerificationBadge(user.verificationStatus)}
                 </td>
 
-                {/* Account status */}
                 <td className={cellClass}>
                   {getAccountStatusBadge(user.accountStatus)}
                 </td>
 
-                {/* Legacy migration status */}
                 <td className={cellClass}>
                   {getMigrationBadge(user.isLegacyUser, user.migrationStatus)}
                 </td>
 
-                {/* Financial metrics */}
                 <FinancialCell amount={user.totalDeposits} />
                 <FinancialCell amount={user.totalInvested} />
                 <FinancialCell amount={user.walletBalance} />
 
-                {/* Account metadata */}
                 <td className={`${cellClass} whitespace-nowrap`}>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
                     {user.joinedAt}
                   </span>
                 </td>
 
-                {/* Row actions */}
                 <td className={`${cellClass} text-right`}>
                   <div className="flex justify-end">
                     <UserDirectoryActions
                       user={user}
                       canSuspendUsers={canSuspendUsers}
+                      canManageRoles={canManageRoles}
                       layout="desktop"
                       onOpenUser={onOpenUser}
                       onOpenUserAction={onOpenUserAction}
                       onOpenDeleteUser={onOpenDeleteUser}
+                      onOpenChangeRole={onOpenChangeRole}
                     />
                   </div>
                 </td>

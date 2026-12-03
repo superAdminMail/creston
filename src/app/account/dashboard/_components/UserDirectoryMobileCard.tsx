@@ -22,12 +22,14 @@ type UserActionMode = "suspend" | "unsuspend";
 type UserDirectoryMobileCardProps = {
   user: DashboardDirectoryUser;
   canSuspendUsers: boolean;
+  canManageRoles: boolean;
   openUser: (user: DashboardDirectoryUser) => void;
   openUserActionDialog: (
     user: DashboardDirectoryUser,
     mode: UserActionMode,
   ) => void;
   openDeleteUserDialog: (user: DashboardDirectoryUser) => void;
+  openChangeRoleDialog: (user: DashboardDirectoryUser) => void;
 };
 
 function SectionLabel({ children }: { children: ReactNode }) {
@@ -69,15 +71,16 @@ function FinancialMetric({ label, amount }: { label: string; amount: string }) {
 export function UserDirectoryMobileCard({
   user,
   canSuspendUsers,
+  canManageRoles,
   openUser,
   openUserActionDialog,
   openDeleteUserDialog,
+  openChangeRoleDialog,
 }: UserDirectoryMobileCardProps) {
   return (
     <article
       className={`${DASHBOARD_PAGE_SURFACE_CLASS} overflow-hidden transition-colors hover:border-slate-300/80 dark:hover:border-white/15`}
     >
-      {/* Identity and primary actions */}
       <div className="flex items-start justify-between gap-3 p-4 sm:p-5">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <div
@@ -111,17 +114,18 @@ export function UserDirectoryMobileCard({
           <UserDirectoryActions
             user={user}
             canSuspendUsers={canSuspendUsers}
+            canManageRoles={canManageRoles}
             layout="mobile"
             onOpenUser={openUser}
             onOpenUserAction={openUserActionDialog}
             onOpenDeleteUser={openDeleteUserDialog}
+            onOpenChangeRole={openChangeRoleDialog}
           />
 
           {getRoleBadge(user.role)}
         </div>
       </div>
 
-      {/* Account status overview */}
       <div className="border-t border-slate-200/70 px-4 py-4 dark:border-white/[0.07] sm:px-5">
         <div className="mb-3 flex items-center justify-between gap-3">
           <SectionLabel>Account overview</SectionLabel>
@@ -151,7 +155,6 @@ export function UserDirectoryMobileCard({
         </div>
       </div>
 
-      {/* Financial summary */}
       <div className="border-t border-slate-200/70 px-2 py-4 dark:border-white/[0.07] sm:px-3">
         <div className="mb-3 px-2 sm:px-3">
           <SectionLabel>Financial overview</SectionLabel>
@@ -175,7 +178,6 @@ export function UserDirectoryMobileCard({
         </div>
       </div>
 
-      {/* Secondary account metadata */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-slate-200/70 bg-slate-50/60 px-4 py-3 dark:border-white/[0.07] dark:bg-white/[0.02] sm:px-5">
         <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
           <MapPin className="size-3.5 shrink-0 text-slate-400" />

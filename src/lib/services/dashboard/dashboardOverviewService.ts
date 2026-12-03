@@ -9,7 +9,7 @@ import { decimalToNumber } from "@/lib/services/investment/decimal";
 type DashboardOverviewRoute =
   | "/account/dashboard/admin"
   | "/account/dashboard/super-admin"
-  | "/account/dashboard/admin/moderator";
+  | "/account/dashboard/moderator";
 
 export type DashboardOverviewIconKey =
   | "users"
@@ -508,7 +508,9 @@ export async function getDashboardOverviewByHref(
   ]);
 
   const savingsDeposits = decimalToNumber(savingsDepositAggregate._sum.amount);
-  const fundedInvestments = decimalToNumber(fundedInvestmentAggregate._sum.amount);
+  const fundedInvestments = decimalToNumber(
+    fundedInvestmentAggregate._sum.amount,
+  );
   const totalDeposits = savingsDeposits + fundedInvestments;
   const monthlyGrowth = getMonthlyGrowthLabel(
     currentMonthUsers,
@@ -714,8 +716,7 @@ export async function getDashboardOverviewByHref(
         },
       ],
       spotlightTitle: "Platform performance overview",
-      spotlightDescription:
-        `A live snapshot of capital, verification, and catalog readiness across ${siteName}.`,
+      spotlightDescription: `A live snapshot of capital, verification, and catalog readiness across ${siteName}.`,
       spotlights: [
         {
           title: "Capital Inflow",
@@ -910,18 +911,18 @@ export async function getDashboardOverviewByHref(
     alerts: (() => {
       const alerts: DashboardOverviewAlert[] = [];
 
-    if (pendingInvestmentPayments > 0) {
-      alerts.push({
-        title: "Investment payments pending review",
-        description:
-          "Investor payment proofs are still waiting for admin approval.",
-        countLabel: `${formatCount(pendingInvestmentPayments)} open`,
-        tone: "warning",
-        href: "/account/dashboard/admin/investment-payments",
-        actionLabel: "Review payments",
-        icon: "wallet",
-      });
-    }
+      if (pendingInvestmentPayments > 0) {
+        alerts.push({
+          title: "Investment payments pending review",
+          description:
+            "Investor payment proofs are still waiting for admin approval.",
+          countLabel: `${formatCount(pendingInvestmentPayments)} open`,
+          tone: "warning",
+          href: "/account/dashboard/admin/investment-payments",
+          actionLabel: "Review payments",
+          icon: "wallet",
+        });
+      }
 
       if (pendingSavingsPayments > 0) {
         alerts.push({
@@ -936,20 +937,20 @@ export async function getDashboardOverviewByHref(
         });
       }
 
-    if (paidInvestmentOrders.length > 0) {
-      alerts.push({
-        title: "Investment orders awaiting confirmation",
-        description:
-          "These orders are marked PAID and still need admin confirmation.",
-        countLabel: `${formatCount(paidInvestmentOrders.length)} orders`,
-        tone: "critical",
-        href: latestPaidInvestmentOrder
-          ? `/account/dashboard/admin/investment-orders/${latestPaidInvestmentOrder.id}`
-          : "/account/dashboard/admin/investment-orders",
-        actionLabel: "Review orders",
-        icon: "alertTriangle",
-      });
-    }
+      if (paidInvestmentOrders.length > 0) {
+        alerts.push({
+          title: "Investment orders awaiting confirmation",
+          description:
+            "These orders are marked PAID and still need admin confirmation.",
+          countLabel: `${formatCount(paidInvestmentOrders.length)} orders`,
+          tone: "critical",
+          href: latestPaidInvestmentOrder
+            ? `/account/dashboard/admin/investment-orders/${latestPaidInvestmentOrder.id}`
+            : "/account/dashboard/admin/investment-orders",
+          actionLabel: "Review orders",
+          icon: "alertTriangle",
+        });
+      }
 
       if (paidSavingsFundingIntents > 0) {
         alerts.push({
@@ -1002,9 +1003,9 @@ export async function getDashboardOverviewByHref(
         icon: "trendingUp",
       },
     ],
-      quickActions: [
-        {
-          title: "Review Investor Profiles",
+    quickActions: [
+      {
+        title: "Review Investor Profiles",
         description:
           "Inspect investor records, verification state, and account readiness.",
         href: "/account/dashboard/admin/investors",
@@ -1015,11 +1016,11 @@ export async function getDashboardOverviewByHref(
           "Track funded orders and keep investment operations in sync.",
         href: "/account/dashboard/admin/investment-orders",
       },
-        {
-          title: "Handle Withdrawals",
-          description: "Review requests queued for operational processing.",
-          href: "/account/dashboard/admin/withdrawals",
-        },
+      {
+        title: "Handle Withdrawals",
+        description: "Review requests queued for operational processing.",
+        href: "/account/dashboard/admin/withdrawals",
+      },
       {
         title: "Track Transactions",
         description:

@@ -4,6 +4,7 @@ import { getDashboardUserDirectoryByHref } from "@/lib/services/dashboard/dashbo
 
 export default async function SuperAdminAdminsPage() {
   const site = await getSiteConfigurationCached();
+
   const data = await getDashboardUserDirectoryByHref(
     "/account/dashboard/super-admin/admins",
   );
@@ -18,6 +19,7 @@ export default async function SuperAdminAdminsPage() {
       searchPlaceholder="Search admins by name, email, or joined date..."
       users={data.users}
       stats={data.stats}
+      canManageRoles
     />
   );
 }

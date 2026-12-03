@@ -1,6 +1,13 @@
 "use client";
 
-import { Ellipsis, Eye, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import {
+  Ellipsis,
+  Eye,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldUser,
+  Trash2,
+} from "lucide-react";
 
 import {
   DropdownMenu,
@@ -16,6 +23,7 @@ type UserActionMode = "suspend" | "unsuspend";
 type UserDirectoryActionsProps = {
   user: DashboardDirectoryUser;
   canSuspendUsers: boolean;
+  canManageRoles: boolean;
   layout?: "mobile" | "desktop";
   onOpenUser: (user: DashboardDirectoryUser) => void;
   onOpenUserAction: (
@@ -23,6 +31,7 @@ type UserDirectoryActionsProps = {
     mode: UserActionMode,
   ) => void;
   onOpenDeleteUser: (user: DashboardDirectoryUser) => void;
+  onOpenChangeRole: (user: DashboardDirectoryUser) => void;
 };
 
 const menuItemClass =
@@ -31,10 +40,12 @@ const menuItemClass =
 export function UserDirectoryActions({
   user,
   canSuspendUsers,
+  canManageRoles,
   layout = "desktop",
   onOpenUser,
   onOpenUserAction,
   onOpenDeleteUser,
+  onOpenChangeRole,
 }: UserDirectoryActionsProps) {
   const isSuspended = user.isSuspended || user.accountStatus === "SUSPENDED";
 
@@ -44,6 +55,8 @@ export function UserDirectoryActions({
     user.role !== "ADMIN" &&
     user.role !== "SUPER_ADMIN" &&
     !user.isDeleted;
+
+  const canChangeRole = canManageRoles && !user.isDeleted;
 
   return (
     <div
@@ -75,6 +88,20 @@ export function UserDirectoryActions({
             <Eye className="size-4 text-slate-500 dark:text-slate-400" />
             View record
           </DropdownMenuItem>
+
+          {canChangeRole ? (
+            <>
+              <DropdownMenuSeparator className="!my-1.5 !bg-slate-200 dark:!bg-white/10" />
+
+              <DropdownMenuItem
+                onSelect={() => onOpenChangeRole(user)}
+                className={menuItemClass}
+              >
+                <ShieldUser className="size-4 text-blue-600 dark:text-blue-400" />
+                Change role
+              </DropdownMenuItem>
+            </>
+          ) : null}
 
           {canSuspendUsers && !user.isDeleted ? (
             <>
