@@ -216,13 +216,8 @@ export const DASHBOARD_MENU = {
       title: "Communication",
       links: [
         {
-          name: "Support Center",
-          href: "/account/dashboard/user/support",
-          icon: LifeBuoy,
-        },
-        {
           name: "Support Inbox",
-          href: "/account/dashboard/admin/support",
+          href: "/account/dashboard/moderator/support",
           icon: LifeBuoy,
         },
       ],
