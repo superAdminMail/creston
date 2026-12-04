@@ -675,7 +675,7 @@ export default function SharedPaymentProofModal({
           <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => onOpenChange(false)}
               disabled={pending}
               className="h-11 w-full rounded-full border-slate-200 bg-white px-5 text-slate-700 hover:bg-slate-50 sm:w-auto dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"

@@ -277,7 +277,13 @@ export default async function CheckoutPageView({ searchParams }: PageProps) {
           fundingMethodType={routeInput.fundingMethodType}
           paymentMode={routeInput.paymentMode}
           isUpgradeFlow={isOfferPaymentFlow}
-          paymentFlow={isCapitalUpdateFlow ? "CAPITAL_UPDATE" : "UPGRADE"}
+          paymentFlow={
+            isCapitalUpdateFlow
+              ? "CAPITAL_UPDATE"
+              : isUpgradeFlow
+                ? "UPGRADE"
+                : undefined
+          }
         />
       );
     }
