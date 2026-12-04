@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   BadgeCheck,
   ClipboardCheck,
+  FileCheck2,
   FileText,
   ShieldCheck,
 } from "lucide-react";
@@ -20,6 +21,7 @@ type InsuranceOverviewStats = {
   activePolicies: number;
   pendingIssuance: number;
   pendingPayments: number;
+  paymentProofsAwaitingReview: number;
   claimsAwaitingReview: number;
 };
 
@@ -53,7 +55,7 @@ const insuranceModules = [
     href: "/account/dashboard/admin/insurance/payments",
     icon: BadgeCheck,
     countKey: "pendingPayments",
-    countLabel: "requiring attention",
+    countLabel: "pending payments",
   },
   {
     title: "Insurance Claims",
@@ -93,9 +95,9 @@ export default function InsuranceOverviewClient({
             hint: `${stats.totalPolicies.toLocaleString()} total policy records`,
           },
           {
-            title: "Payments to Review",
+            title: "Pending Payments",
             value: stats.pendingPayments.toLocaleString(),
-            hint: "Pending or processing premiums",
+            hint: "Initiated, processing or awaiting review",
           },
           {
             title: "Claims Awaiting Review",
@@ -130,6 +132,7 @@ export default function InsuranceOverviewClient({
                         <h3 className="font-semibold tracking-tight">
                           {module.title}
                         </h3>
+
                         <p className="text-sm leading-6 text-muted-foreground">
                           {module.description}
                         </p>
@@ -139,6 +142,7 @@ export default function InsuranceOverviewClient({
                         <span className="text-xs text-muted-foreground">
                           {module.countLabel}
                         </span>
+
                         <span className="text-sm font-semibold tabular-nums">
                           {count.toLocaleString()}
                         </span>
@@ -151,7 +155,7 @@ export default function InsuranceOverviewClient({
           </section>
 
           <section className="grid gap-4 lg:grid-cols-2">
-            <Card className="border-border/70">
+            <Card className="border-border/70 transition-colors hover:border-primary/30">
               <CardContent className="flex items-start gap-4 p-5">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600">
                   <BadgeCheck className="size-5" />
@@ -160,6 +164,7 @@ export default function InsuranceOverviewClient({
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-semibold">Policy Issuance Queue</h3>
+
                     <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
                       {stats.pendingIssuance.toLocaleString()} awaiting issuance
                     </span>
@@ -175,6 +180,38 @@ export default function InsuranceOverviewClient({
                     className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                   >
                     Open issuance queue
+                    <ArrowUpRight className="size-3.5" />
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-border/70 transition-colors hover:border-primary/30">
+              <CardContent className="flex items-start gap-4 p-5">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+                  <FileCheck2 className="size-5" />
+                </div>
+
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-semibold">Payment Proof Review</h3>
+
+                    <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
+                      {stats.paymentProofsAwaitingReview.toLocaleString()}{" "}
+                      awaiting review
+                    </span>
+                  </div>
+
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    Inspect submitted payment receipts, verify client payment
+                    details and confirm or reject insurance premium payments.
+                  </p>
+
+                  <Link
+                    href="/account/dashboard/admin/insurance/payments/review"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                  >
+                    Open payment review queue
                     <ArrowUpRight className="size-3.5" />
                   </Link>
                 </div>

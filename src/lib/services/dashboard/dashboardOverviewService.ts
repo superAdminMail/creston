@@ -177,7 +177,7 @@ export async function getDashboardOverviewByHref(
   if (href === "/account/dashboard/super-admin") {
     await requireDashboardRoleAccess(["SUPER_ADMIN"]);
   } else {
-    await requireDashboardRoleAccess(["ADMIN", "SUPER_ADMIN"]);
+    await requireDashboardRoleAccess(["ADMIN", "MODERATOR", "SUPER_ADMIN"]);
   }
 
   const site = await getSiteSeoConfig();

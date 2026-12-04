@@ -8,7 +8,7 @@ import InsurancePaymentReviewClient from "../../_components/InsurancePaymentRevi
 
 type PageProps = {
   params: Promise<{
-    paymentId: string;
+    id: string;
   }>;
 };
 
@@ -44,14 +44,14 @@ export default async function InsurancePaymentReviewPage({
 }: PageProps) {
   await requireDashboardRoleAccess(["ADMIN", "SUPER_ADMIN"]);
 
-  const { paymentId } = await params;
+  const { id } = await params;
 
-  if (!paymentId?.trim()) {
+  if (!id?.trim()) {
     notFound();
   }
 
   const payment = await prisma.insurancePayment.findUnique({
-    where: { id: paymentId },
+    where: { id },
     select: {
       id: true,
       reference: true,
