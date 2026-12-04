@@ -428,7 +428,7 @@ export default function WithdrawalFeeFunding({
                     {details.isUnderReview
                       ? "Payment under review"
                       : canOpenProof
-                        ? "I've made this payment"
+                        ? "Submit Payment Proof"
                         : "Fee unavailable"}
                   </Button>
                 </div>
