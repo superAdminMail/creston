@@ -900,7 +900,7 @@ export default function InsuranceFundingClient({
                 }
                 className="h-11 w-full shrink-0 rounded-xl bg-slate-950 font-semibold text-white hover:bg-slate-800 dark:bg-sky-500 dark:hover:bg-sky-400 sm:w-auto"
               >
-                Submit payment proof
+                Submit Payment Proof
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </CardContent>

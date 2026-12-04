@@ -253,7 +253,7 @@ export default function SavingsFundingClient({
       ? "Payment under review"
       : isCompletingPayment
         ? "Complete payment"
-        : "I've made this payment";
+        : "Submit Payment Proof";
 
   const proofActionDisabled =
     isSavingsFullySettled ||

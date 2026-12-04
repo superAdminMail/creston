@@ -431,7 +431,7 @@ export default function UserInsurancePlansClient({
                       <button
                         type="button"
                         onClick={() => setSelectedPlan(plan)}
-                        className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-muted/20 px-4 text-sm font-medium transition hover:bg-muted/40 hover:text-slate-800"
+                        className="inline-flex h-11 flex-1 px-6 items-center justify-center gap-2 rounded-xl border border-border bg-muted/20 px-4 text-sm font-medium transition hover:bg-muted/40 hover:text-slate-800"
                       >
                         <FileText className="h-4 w-4" />
                         View policy
@@ -441,7 +441,7 @@ export default function UserInsurancePlansClient({
                         type="button"
                         onClick={() => handlePurchase(plan)}
                         disabled={isNavigating || purchasingPlanId !== null}
-                        className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex h-11 flex-1 px-6 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {purchasingPlanId === plan.id ? (
                           <>

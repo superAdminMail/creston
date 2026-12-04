@@ -509,7 +509,7 @@ export default function WithdrawalCommissionFunding({
                       {details.isUnderReview
                         ? "Awaiting admin review"
                         : canOpenProof
-                          ? "I've made this payment"
+                          ? "Submit Payment Proof"
                           : "Commission unavailable"}
                     </Button>
                   </div>
@@ -575,7 +575,7 @@ export default function WithdrawalCommissionFunding({
                         {details.isUnderReview
                           ? "Awaiting admin review"
                           : canOpenProof
-                            ? "I've made this payment"
+                            ? "Submit Payment Proof"
                             : "Commission unavailable"}
                       </Button>
                     </div>

@@ -265,7 +265,7 @@ export default function InvestmentOrderPaymentClient({
     ? "Payment complete"
     : latestBankPayment?.status === "PENDING_REVIEW"
       ? "Payment under review"
-      : "I've made this payment";
+      : "Submit Payment Proof";
 
   const bankInfoRequested =
     order.hasExistingBankInfoRequest || bankInfoRequestedLocal;
@@ -279,7 +279,7 @@ export default function InvestmentOrderPaymentClient({
     ? "Payment complete"
     : latestCryptoPayment?.status === "PENDING_REVIEW"
       ? "Payment under review"
-      : "I've made this payment";
+      : "Submit Payment Proof";
 
   const cryptoProofActionDisabled =
     isOrderFullySettled ||
