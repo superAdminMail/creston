@@ -192,7 +192,7 @@ export default function InvestmentOrderPaymentClient({
   fundingMethodType,
   paymentMode,
   isUpgradeFlow = false,
-  paymentFlow = "UPGRADE",
+  paymentFlow,
 }: {
   order: InvestmentOrderPaymentDetails;
   selectedAmount: number;

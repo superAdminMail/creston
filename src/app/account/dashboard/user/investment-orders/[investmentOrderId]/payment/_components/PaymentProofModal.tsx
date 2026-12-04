@@ -29,7 +29,7 @@ export default function PaymentProofModal({
   proofMode = "BANK_TRANSFER",
   paymentMode = "FULL",
   isUpgradeFlow = false,
-  paymentFlow = "UPGRADE",
+  paymentFlow,
 }: Props) {
   const isCryptoMode = proofMode === "CRYPTO_PROVIDER";
 
