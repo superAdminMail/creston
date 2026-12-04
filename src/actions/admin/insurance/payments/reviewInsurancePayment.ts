@@ -263,7 +263,12 @@ export async function reviewInsurancePayment(
       });
     });
 
+    revalidatePath("/account/dashboard/admin/insurance");
     revalidatePath("/account/dashboard/admin/insurance/payments");
+    revalidatePath("/account/dashboard/admin/insurance/payments/review");
+    revalidatePath(
+      `/account/dashboard/admin/insurance/payments/review/${paymentId}`,
+    );
     revalidatePath(`/account/dashboard/admin/insurance/payments/${paymentId}`);
     revalidatePath("/account/dashboard/user/insurance");
 

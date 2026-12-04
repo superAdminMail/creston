@@ -19,6 +19,7 @@ export default async function AdminInsurancePage() {
     activePolicies,
     pendingIssuance,
     pendingPayments,
+    paymentProofsAwaitingReview,
     claimsAwaitingReview,
   ] = await Promise.all([
     prisma.insurancePlan.count(),
@@ -49,6 +50,12 @@ export default async function AdminInsurancePage() {
       },
     }),
 
+    prisma.insurancePayment.count({
+      where: {
+        status: InsurancePaymentStatus.PENDING_REVIEW,
+      },
+    }),
+
     prisma.insuranceClaim.count({
       where: {
         status: {
@@ -71,6 +78,7 @@ export default async function AdminInsurancePage() {
         activePolicies,
         pendingIssuance,
         pendingPayments,
+        paymentProofsAwaitingReview,
         claimsAwaitingReview,
       }}
     />
