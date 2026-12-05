@@ -1,7 +1,12 @@
-import { ArrowRight, BadgeCheck, Image as ImageIcon, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Image as ImageIcon,
+  Sparkles,
+} from "lucide-react";
 import Image from "next/image";
 
-import type { InvestmentOrderCreationInvestmentOption } from "@/actions/investment-order/getInvestmentOrderCreationOptions";
+import type { InvestmentOrderCreationInvestmentOption } from "@/actions/user/investment-order/getInvestmentOrderCreationOptions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

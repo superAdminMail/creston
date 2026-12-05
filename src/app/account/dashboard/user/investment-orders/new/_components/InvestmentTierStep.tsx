@@ -1,9 +1,15 @@
-import { ArrowLeft, ArrowRight, BadgeCheck, Percent, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Percent,
+  ShieldCheck,
+} from "lucide-react";
 
 import type {
   InvestmentOrderCreationPlanOption,
   InvestmentOrderCreationTierOption,
-} from "@/actions/investment-order/getInvestmentOrderCreationOptions";
+} from "@/actions/user/investment-order/getInvestmentOrderCreationOptions";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/formatters/formatters";
 import { cn } from "@/lib/utils";
@@ -35,8 +41,7 @@ export function InvestmentTierStep({
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-400">
           Each tier defines the permitted investment range and return profile
-          for {plan.name}. Select the tier that fits your intended
-          contribution.
+          for {plan.name}. Select the tier that fits your intended contribution.
         </p>
       </div>
 

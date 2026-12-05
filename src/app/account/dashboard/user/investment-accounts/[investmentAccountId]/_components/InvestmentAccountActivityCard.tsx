@@ -1,6 +1,6 @@
 import { Activity, CheckCircle2, CircleDot, Clock3 } from "lucide-react";
 
-import type { InvestmentAccountDetailsViewModel } from "@/actions/investment-account/getInvestmentAccountDetails";
+import type { InvestmentAccountDetailsViewModel } from "@/actions/user/investment-account/getInvestmentAccountDetails";
 import { cn } from "@/lib/utils";
 
 function getTimelineTone(tone: string) {

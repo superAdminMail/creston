@@ -3,8 +3,8 @@ import { ArrowLeft, BadgeCheck, Loader2, ShieldCheck } from "lucide-react";
 import type {
   InvestmentOrderCreationPlanOption,
   InvestmentOrderCreationTierOption,
-} from "@/actions/investment-order/getInvestmentOrderCreationOptions";
-import type { CreateInvestmentOrderActionState } from "@/actions/investment-order/createInvestmentOrder.state";
+} from "@/actions/user/investment-order/getInvestmentOrderCreationOptions";
+import type { CreateInvestmentOrderActionState } from "@/actions/user/investment-order/createInvestmentOrder.state";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/formatters/formatters";
 import { DashboardActionSubmitButton } from "../../../../_components/DashboardActionSubmitButton";

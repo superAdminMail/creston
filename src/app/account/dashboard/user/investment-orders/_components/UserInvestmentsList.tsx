@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 import { InvestmentOrderStatus } from "@/generated/prisma";
-import type { UserInvestmentOrdersData } from "@/actions/investment-order/getUserInvestmentOrders";
+import type { UserInvestmentOrdersData } from "@/actions/user/investment-order/getUserInvestmentOrders";
 import { UserInvestmentOrderCard } from "./UserInvestmentOrderCard";
 import { UserInvestmentsEmptyState } from "./UserInvestmentsEmptyState";
 

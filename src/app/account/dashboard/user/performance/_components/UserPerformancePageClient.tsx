@@ -22,7 +22,7 @@ import {
   YAxis,
 } from "recharts";
 
-import type { UserPerformanceData } from "@/actions/dashboard/get-user-performance-data";
+import type { UserPerformanceData } from "@/actions/user/dashboard/get-user-performance-data";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   ChartContainer,

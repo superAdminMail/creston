@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Landmark } from "lucide-react";
 import type {
   InvestmentOrderCreationPlanOption,
   InvestmentOrderCreationTierOption,
-} from "@/actions/investment-order/getInvestmentOrderCreationOptions";
+} from "@/actions/user/investment-order/getInvestmentOrderCreationOptions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/formatters/formatters";
@@ -43,8 +43,8 @@ export function InvestmentAmountStep({
           Enter the order amount
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-400">
-          Enter the amount you want to invest in this plan. The allowed range
-          is based on the selected tier requirements.
+          Enter the amount you want to invest in this plan. The allowed range is
+          based on the selected tier requirements.
         </p>
       </div>
 

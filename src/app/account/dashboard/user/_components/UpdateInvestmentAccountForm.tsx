@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import {
   updateInvestmentAccount,
   type UpdateInvestmentAccountState,
-} from "@/actions/investment-account/updateInvestmentAccount";
+} from "@/actions/user/investment-account/updateInvestmentAccount";
 import { createInitialFormState } from "@/lib/forms/actionState";
 import {
   updateInvestmentAccountSchema,

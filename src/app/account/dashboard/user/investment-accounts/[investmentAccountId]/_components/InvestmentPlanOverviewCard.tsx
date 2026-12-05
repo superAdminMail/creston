@@ -1,6 +1,6 @@
 import { CheckCircle2, Layers3, TrendingUp } from "lucide-react";
 
-import type { InvestmentAccountDetailsViewModel } from "@/actions/investment-account/getInvestmentAccountDetails";
+import type { InvestmentAccountDetailsViewModel } from "@/actions/user/investment-account/getInvestmentAccountDetails";
 import { formatCurrency } from "@/lib/formatters/formatters";
 import { cn } from "@/lib/utils";
 import { DashboardSectionCard } from "../../../../_components/DashboardSectionCard";

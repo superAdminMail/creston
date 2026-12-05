@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { getInvestmentAccountDetails } from "@/actions/investment-account/getInvestmentAccountDetails";
+import { getInvestmentAccountDetails } from "@/actions/user/investment-account/getInvestmentAccountDetails";
 import { getSiteConfigurationCached } from "@/lib/site/getSiteConfigurationCached";
 
 import { InvestmentAccountActivityCard } from "./_components/InvestmentAccountActivityCard";
