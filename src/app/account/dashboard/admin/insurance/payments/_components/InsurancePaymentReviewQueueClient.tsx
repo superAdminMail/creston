@@ -19,6 +19,7 @@ import type {
   InsurancePaymentReviewQueueStatus,
 } from "@/lib/types/insurance/insurance-payment-review-queue.dto";
 import { AdminOperationsShell } from "../../../_components/AdminOperationsShell";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 type Props = {
   payments: InsurancePaymentReviewQueueItem[];
@@ -125,7 +126,7 @@ function StatCard({
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
 
-        <div className="flex size-9 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+        <div className="flex size-9 items-center justify-center rounded-xl bg-muted/20 text-muted-foreground">
           <Icon className="size-4" />
         </div>
       </div>
@@ -299,7 +300,7 @@ export default function InsurancePaymentReviewQueueClient({ payments }: Props) {
                   className={`whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                     active
                       ? "bg-primary text-primary-foreground"
-                      : "border border-border bg-background text-muted-foreground hover:bg-muted"
+                      : "border border-border bg-muted text-muted-foreground hover:bg-background"
                   }`}
                 >
                   {item.label}
@@ -310,7 +311,7 @@ export default function InsurancePaymentReviewQueueClient({ payments }: Props) {
 
           {filteredPayments.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/20 text-muted-foreground">
                 <FileCheck2 className="size-6" />
               </div>
 
@@ -432,63 +433,68 @@ export default function InsurancePaymentReviewQueueClient({ payments }: Props) {
 
               <div className="mt-4 space-y-3 md:hidden">
                 {paginatedPayments.map((payment) => (
-                  <article
-                    key={payment.id}
-                    className="rounded-xl border border-border/70 p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
+                  <Card key={payment.id} className="overflow-hidden">
+                    <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 p-4 pb-3">
+                      <div className="min-w-0 space-y-1">
                         <p className="break-all text-sm font-semibold">
                           {payment.reference}
                         </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {payment.customer.name}
                         </p>
                       </div>
 
                       <StatusBadge status={payment.status} />
-                    </div>
+                    </CardHeader>
 
-                    <div className="mt-4 grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-xs text-muted-foreground">Amount</p>
-                        <p className="mt-1 text-sm font-semibold tabular-nums">
-                          {formatMoney(payment.amount, payment.currency)}
-                        </p>
+                    <CardContent className="space-y-4 p-4 pt-0">
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-4 border-t pt-4">
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted-foreground">
+                            Amount
+                          </p>
+                          <p className="mt-1 text-sm font-semibold tabular-nums">
+                            {formatMoney(payment.amount, payment.currency)}
+                          </p>
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted-foreground">
+                            Policy
+                          </p>
+                          <p className="mt-1 break-all text-sm font-medium">
+                            {payment.policy.policyNumber}
+                          </p>
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted-foreground">
+                            Submitted
+                          </p>
+                          <p className="mt-1 text-sm">
+                            {formatDate(payment.submittedAt)}
+                          </p>
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted-foreground">
+                            Receipt
+                          </p>
+                          <p className="mt-1 truncate text-sm">
+                            {payment.receiptFileName ?? "Not attached"}
+                          </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="text-xs text-muted-foreground">Policy</p>
-                        <p className="mt-1 text-sm font-medium">
-                          {payment.policy.policyNumber}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-muted-foreground">
-                          Submitted
-                        </p>
-                        <p className="mt-1 text-sm">
-                          {formatDate(payment.submittedAt)}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-muted-foreground">Receipt</p>
-                        <p className="mt-1 truncate text-sm">
-                          {payment.receiptFileName ?? "Not attached"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <Link
-                      href={getReviewUrl(payment.id)}
-                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold transition hover:bg-muted"
-                    >
-                      Open submission
-                      <ArrowUpRight className="size-4" />
-                    </Link>
-                  </article>
+                      <Link
+                        href={getReviewUrl(payment.id)}
+                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-muted/10 text-sm font-semibold transition-colors hover:bg-muted/20"
+                      >
+                        Open submission
+                        <ArrowUpRight className="size-4" />
+                      </Link>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
 
@@ -512,7 +518,7 @@ export default function InsurancePaymentReviewQueueClient({ payments }: Props) {
                     className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold transition hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
                   >
                     <ArrowLeft className="size-3.5" />
-                    Previous
+                    Prev
                   </button>
 
                   <span className="min-w-16 text-center text-xs font-medium tabular-nums text-muted-foreground">
