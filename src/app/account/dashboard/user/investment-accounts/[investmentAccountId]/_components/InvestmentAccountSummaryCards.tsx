@@ -1,6 +1,6 @@
 import { BriefcaseBusiness, Coins, Landmark, Wallet } from "lucide-react";
 
-import type { InvestmentAccountDetailsViewModel } from "@/actions/investment-account/getInvestmentAccountDetails";
+import type { InvestmentAccountDetailsViewModel } from "@/actions/user/investment-account/getInvestmentAccountDetails";
 
 export function InvestmentAccountSummaryCards({
   account,

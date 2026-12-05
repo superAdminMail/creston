@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { cancelUserInvestmentOrder } from "@/actions/investment-order/cancelInvestmentOrder";
+import { cancelUserInvestmentOrder } from "@/actions/user/investment-order/cancelInvestmentOrder";
 import {
   AlertDialog,
   AlertDialogAction,

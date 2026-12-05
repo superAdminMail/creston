@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import {
   getInvestmentOrderCreationOptions,
   type InvestmentOrderCreationOptionsData,
-} from "@/actions/investment-order/getInvestmentOrderCreationOptions";
+} from "@/actions/user/investment-order/getInvestmentOrderCreationOptions";
 import { getSiteConfigurationCached } from "@/lib/site/getSiteConfigurationCached";
 import { CreateInvestmentOrderEmptyState } from "./_components/CreateInvestmentOrderEmptyState";
 import { CreateInvestmentOrderHeader } from "./_components/CreateInvestmentOrderHeader";

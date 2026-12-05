@@ -6,7 +6,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import type { InvestmentAccountDetailsViewModel } from "@/actions/investment-account/getInvestmentAccountDetails";
+import type { InvestmentAccountDetailsViewModel } from "@/actions/user/investment-account/getInvestmentAccountDetails";
 import { cn } from "@/lib/utils";
 
 const rows = [

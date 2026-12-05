@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, CircleDot } from "lucide-react";
 
-import type { InvestmentAccountDetailsViewModel } from "@/actions/investment-account/getInvestmentAccountDetails";
+import type { InvestmentAccountDetailsViewModel } from "@/actions/user/investment-account/getInvestmentAccountDetails";
 import { cn } from "@/lib/utils";
 
 function getStatusClasses(status: InvestmentAccountDetailsViewModel["status"]) {

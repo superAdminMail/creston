@@ -125,7 +125,7 @@ function getPrimaryAction(
   switch (order.status) {
     case InvestmentOrderStatus.PENDING_PAYMENT:
       return {
-        label: "Make payment",
+        label: "Proceed to Payment",
         href: `/account/dashboard/user/investment-orders/${order.id}/payment`,
       };
 

@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { getUserInvestmentOrders } from "@/actions/investment-order/getUserInvestmentOrders";
+import { getUserInvestmentOrders } from "@/actions/user/investment-order/getUserInvestmentOrders";
 import { getSiteConfigurationCached } from "@/lib/site/getSiteConfigurationCached";
 import { UserInvestmentsHeader } from "./_components/UserInvestmentsHeader";
 import { UserInvestmentsList } from "./_components/UserInvestmentsList";

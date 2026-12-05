@@ -3,13 +3,13 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 
-import { createInvestmentOrder } from "@/actions/investment-order/createInvestmentOrder";
-import { initialCreateInvestmentOrderActionState } from "@/actions/investment-order/createInvestmentOrder.state";
+import { createInvestmentOrder } from "@/actions/user/investment-order/createInvestmentOrder";
+import { initialCreateInvestmentOrderActionState } from "@/actions/user/investment-order/createInvestmentOrder.state";
 import type {
   InvestmentOrderCreationOptionsData,
   InvestmentOrderCreationPlanOption,
   InvestmentOrderCreationTierOption,
-} from "@/actions/investment-order/getInvestmentOrderCreationOptions";
+} from "@/actions/user/investment-order/getInvestmentOrderCreationOptions";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";

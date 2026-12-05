@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, BriefcaseBusiness, Layers3 } from "lucide-react";
 import Link from "next/link";
 
-import { getInvestmentAccountDetails } from "@/actions/investment-account/getInvestmentAccountDetails";
+import { getInvestmentAccountDetails } from "@/actions/user/investment-account/getInvestmentAccountDetails";
 import { UpdateInvestmentAccountForm } from "../../../_components/UpdateInvestmentAccountForm";
 
 type PageProps = {

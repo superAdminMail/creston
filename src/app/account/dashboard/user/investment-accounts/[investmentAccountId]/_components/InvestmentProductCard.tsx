@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { CheckCircle2, Layers3, PackageCheck, ShieldCheck } from "lucide-react";
 
-import type { InvestmentAccountDetailsViewModel } from "@/actions/investment-account/getInvestmentAccountDetails";
+import type { InvestmentAccountDetailsViewModel } from "@/actions/user/investment-account/getInvestmentAccountDetails";
 import { cn } from "@/lib/utils";
 import { DashboardSectionCard } from "../../../../_components/DashboardSectionCard";
 

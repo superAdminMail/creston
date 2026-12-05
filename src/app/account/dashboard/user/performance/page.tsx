@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { getUserPerformanceDataAction } from "@/actions/dashboard/get-user-performance-data";
+import { getUserPerformanceDataAction } from "@/actions/user/dashboard/get-user-performance-data";
 import { UserPerformancePageClient } from "./_components/UserPerformancePageClient";
 
 export default async function PerformancePage() {

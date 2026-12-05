@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { getUserDashboardDataAction } from "@/actions/dashboard/get-user-dashboard-data";
+import { getUserDashboardDataAction } from "@/actions/user/dashboard/get-user-dashboard-data";
 import { getCurrentUserInvestmentProfileData } from "@/actions/profile/get-current-user-investment-profile";
 import { prisma } from "@/lib/prisma";
 import UserDashboardPage from "./_components/UserDashboardPage";

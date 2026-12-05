@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { createInvestmentAccount } from "@/actions/investment-account/createInvestmentAccount";
+import { createInvestmentAccount } from "@/actions/user/investment-account/createInvestmentAccount";
 import { formatCurrency } from "@/lib/formatters/formatters";
 import {
   createInvestmentAccountSchema,

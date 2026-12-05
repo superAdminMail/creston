@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, BadgeCheck, ShieldCheck } from "lucide-react";
 
-import type { InvestmentOrderCreationPlanOption } from "@/actions/investment-order/getInvestmentOrderCreationOptions";
+import type { InvestmentOrderCreationPlanOption } from "@/actions/user/investment-order/getInvestmentOrderCreationOptions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
