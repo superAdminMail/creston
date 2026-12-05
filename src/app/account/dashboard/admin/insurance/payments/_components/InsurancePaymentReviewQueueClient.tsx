@@ -360,7 +360,7 @@ export default function InsurancePaymentReviewQueueClient({ payments }: Props) {
                     {paginatedPayments.map((payment) => (
                       <tr
                         key={payment.id}
-                        className="transition hover:bg-muted/40"
+                        className="transition hover:bg-muted/30"
                       >
                         <td className="px-3 py-4">
                           <p className="font-semibold">{payment.reference}</p>
@@ -419,7 +419,7 @@ export default function InsurancePaymentReviewQueueClient({ payments }: Props) {
                         <td className="px-3 py-4 text-right">
                           <Link
                             href={getReviewUrl(payment.id)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold transition hover:bg-muted"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold transition hover:bg-muted/20"
                           >
                             Review
                             <ArrowUpRight className="size-3.5" />
